@@ -1,11 +1,9 @@
 const express = require('express');
 const router = express.Router();
-const authController = require('../controllers/authController'); // เรียกสมองมาใช้
+const authController = require('../controllers/authController');
 
-// ถ้ามีคนยิง POST มาที่ /login ให้ไปเรียกฟังก์ชัน login ใน controller
 router.post('/login', authController.login);
-
-// อนาคตเพิ่ม Register ก็ง่าย:
-// router.post('/register', authController.register);
+router.post('/register', authController.register);
+router.post('/google', authController.googleLogin);
 
 module.exports = router;

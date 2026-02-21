@@ -1,0 +1,37 @@
+import axios from 'axios';
+
+const API_URL = import.meta.env.VITE_API_URL || 'http://localhost:5000/api';
+
+export const loginUser = async (email, password) => {
+    try {
+        const response = await axios.post(`${API_URL}/auth/login`, {
+            email,
+            password
+        });
+        return response.data;
+    } catch (error) {
+        throw error.response ? error.response.data : { message: "เชื่อมต่อ Server ไม่ได้" };
+    }
+};
+
+export const registerUser = async (name, email, password) => {
+    try {
+        const response = await axios.post(`${API_URL}/auth/register`, {
+            name,
+            email,
+            password
+        });
+        return response.data;
+    } catch (error) {
+        throw error.response ? error.response.data : { message: "เชื่อมต่อ Server ไม่ได้" };
+    }
+};
+
+export const googleLoginUser = async (credential) => {
+    try {
+        const response = await axios.post(`${API_URL}/auth/google`, { credential });
+        return response.data;
+    } catch (error) {
+        throw error.response ? error.response.data : { message: "เชื่อมต่อ Server ไม่ได้" };
+    }
+};

@@ -1,76 +1,64 @@
 import React, { useState, useEffect } from "react";
+import axios from 'axios';
 import Footer from "../components/home/Footer";
 import Navbar from "../components/home/Navbar";
 
+const API = import.meta.env.VITE_API_URL || 'http://localhost:5000/api';
+
 const AboutSection = () => {
-  const [pageContent, setPageContent] = useState(null);
-  const [portfolioItems, setPortfolioItems] = useState([]);
+  const [pageContent, setPageContent] = useState({
+    title: "Building Dreams",
+    thTitle: "สร้างบ้านด้วยความเข้าใจ",
+    subTitle: "สิทธิทองคำดี ก่อสร้าง",
+    alias: "โอเสือกิม",
+    description: "ด้วยประสบการณ์กว่า 50 ปี...",
+    stats: [
+      { label: "Years Experience", value: "50+" },
+      { label: "Projects Done", value: "100+" },
+      { label: "Services Warranty", value: "100%" },
+    ],
+  });
+  const [portfolioItems, setPortfolioItems] = useState([
+    { id: 1, title: 'ครัวโมเดิร์น', category: 'Interior', img: 'https://images.unsplash.com/photo-1556911220-e15b29be8c8f?q=80&w=600' }
+  ]);
   const [loading, setLoading] = useState(true);
 
   useEffect(() => {
-    // จำลอง Data (เหมือนเดิม)
     const fetchData = async () => {
       try {
-        setLoading(true);
-        const mockTextData = {
-          title: "Building Dreams",
-          thTitle: "สร้างบ้านด้วยความเข้าใจ",
-          subTitle: "สิทธิทองคำดี ก่อสร้าง",
-          alias: "โอเสือกิม",
-          description:
-            "ด้วยประสบการณ์กว่า 50 ปี เรามุ่งมั่นสร้างสรรค์งานก่อสร้างที่มีคุณภาพ ใส่ใจในทุกรายละเอียดเสมือนบ้านของเราเอง เพื่อส่งมอบความสุขและความมั่นคงให้กับผู้อยู่อาศัย",
-          stats: [
-            { label: "Years Experience", value: "50+" },
-            { label: "Projects Done", value: "120+" },
-            { label: "Satisfied Clients", value: "100%" },
-          ],
-        };
+        const res = await axios.get(`${API}/configs`);
+        const configs = res.data.data;
 
-        const mockPortfolioData = [
-          {
-            id: 1,
-            title: "Modern Luxury Kitchen",
-            category: "Interior",
-            img: "https://images.unsplash.com/photo-1556911220-e15b29be8c8f?q=80&w=600",
-          },
-          {
-            id: 2,
-            title: "Steel Structure Roof",
-            category: "Structure",
-            img: "https://images.unsplash.com/photo-1632759145351-1d592919f522?q=80&w=600",
-          },
-          {
-            id: 3,
-            title: "Premium Parquet",
-            category: "Flooring",
-            img: "https://images.unsplash.com/photo-1581858726788-75bc0f6a952d?q=80&w=600",
-          },
-          {
-            id: 4,
-            title: "Condo Renovation",
-            category: "Renovation",
-            img: "https://images.unsplash.com/photo-1484154218962-a1c002085aac?q=80&w=600",
-          },
-          {
-            id: 5,
-            title: "Grand Hall Tiling",
-            category: "Flooring",
-            img: "https://images.unsplash.com/photo-1600585154340-be6161a56a0c?q=80&w=600",
-          },
-          {
-            id: 6,
-            title: "Curved Steel Balcony",
-            category: "Exterior",
-            img: "https://images.unsplash.com/photo-1600607687939-ce8a6c25118c?q=80&w=600",
-          },
-        ];
-
-        setTimeout(() => {
-          setPageContent(mockTextData);
-          setPortfolioItems(mockPortfolioData);
-          setLoading(false);
-        }, 500);
+        if (configs) {
+          if (configs.about_content) {
+            // Map config data to display structure
+            const c = configs.about_content;
+            setPageContent({
+              title: c.title,
+              thTitle: c.thTitle,
+              subTitle: c.thTitle, // Reuse as subtitle
+              alias: c.highlight,
+              description: c.description,
+              stats: [
+                { label: "Years Experience", value: c.years },
+                { label: "Projects Done", value: c.projects },
+                { label: "Services Warranty", value: c.warranty },
+              ]
+            });
+          }
+          if (configs.about_gallery) {
+            // Map gallery to portfolio structure
+            setPortfolioItems(configs.about_gallery.map(g => ({
+              id: g.id,
+              title: g.title,
+              category: 'Construction', // Default category if not saved
+              img: g.url
+            })));
+          }
+        }
       } catch (error) {
+        console.error("Error fetching about data:", error);
+      } finally {
         setLoading(false);
       }
     };
@@ -89,9 +77,8 @@ const AboutSection = () => {
       <Navbar />
 
       <div className="font-sans text-gray-700 bg-white">
-        {/* --- Section 1: Clean Split Header (สว่าง มองง่าย) --- */}
+        {/* --- Section 1: Clean Split Header --- */}
         <div className="bg-slate-50 relative overflow-hidden">
-          {/* Decorative Circle Background */}
           <div className="absolute top-0 right-0 -mr-20 -mt-20 w-96 h-96 bg-blue-100 rounded-full blur-3xl opacity-50"></div>
 
           <div className="container mx-auto px-6 py-16 md:py-24">
@@ -136,7 +123,7 @@ const AboutSection = () => {
                 </div>
               </div>
 
-              {/* Right: Clean Image with Rounded Corners */}
+              {/* Right: Image */}
               <div className="md:w-1/2 z-10">
                 <div className="relative">
                   <img
@@ -144,20 +131,13 @@ const AboutSection = () => {
                     alt="Construction Hero"
                     className="rounded-2xl shadow-xl w-full object-cover h-[400px] md:h-[500px]"
                   />
-                  {/* Small Floating Card */}
-                  <div className="absolute -bottom-6 -left-6 bg-white p-4 rounded-lg shadow-lg hidden md:block border-l-4 border-blue-600">
-                    <p className="text-sm font-bold text-gray-800">
-                      Professional Team
-                    </p>
-                    <p className="text-xs text-gray-500">Ready to serve you</p>
-                  </div>
                 </div>
               </div>
             </div>
           </div>
         </div>
 
-        {/* --- Section 2: Minimal Gallery (พื้นหลังขาว ดูสบายตา) --- */}
+        {/* --- Section 2: Gallery --- */}
         <div className="bg-white py-20 px-6">
           <div className="container mx-auto">
             {/* Heading */}
@@ -170,15 +150,6 @@ const AboutSection = () => {
                   ผลงานที่ผ่านมาของเรา
                 </h2>
               </div>
-              <a
-                href="#"
-                className="text-gray-500 hover:text-blue-600 transition-colors mt-4 md:mt-0 flex items-center gap-2 group"
-              >
-                ดูทั้งหมด
-                <span className="group-hover:translate-x-1 transition-transform">
-                  &rarr;
-                </span>
-              </a>
             </div>
 
             {/* Grid Items */}
@@ -192,20 +163,16 @@ const AboutSection = () => {
                       alt={item.title}
                       className="w-full h-full object-cover transition-transform duration-500 group-hover:scale-105"
                     />
-                    {/* Category Badge */}
                     <div className="absolute top-4 left-4 bg-white/90 backdrop-blur-sm px-3 py-1 rounded-full text-xs font-bold text-blue-800 shadow-sm">
                       {item.category}
                     </div>
                   </div>
 
-                  {/* Text Content (อยู่ด้านล่าง ไม่บังรูป) */}
+                  {/* Text Content */}
                   <div>
                     <h3 className="text-lg font-bold text-gray-900 group-hover:text-blue-600 transition-colors">
                       {item.title}
                     </h3>
-                    <p className="text-sm text-gray-500 mt-1">
-                      โครงการคุณภาพ ใส่ใจทุกรายละเอียด
-                    </p>
                   </div>
                 </div>
               ))}
